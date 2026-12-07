@@ -2,46 +2,37 @@
   var d = document, WA = '5551998837711';
   var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- hero Michel Krause: a sessão em 1,5 s ----------
-     Cada peça entra como numa sessão de realismo: primeiro o preto, depois a sombra, depois o degradê
-     e a foto final. 4 camadas empilhadas, só opacity. Troca a cada 5 s, sempre depois do decode(). */
-  var hero = d.getElementById('inicio'), arte = d.getElementById('hrArte'), passosEl = arte.querySelector('.hr-passos');
-  var passos = [].slice.call(passosEl.children);
-  var na = d.getElementById('hrNa'), nCat = na.querySelector('.hr-cat'), nT = na.querySelector('.hr-t');
-  var P = [{"n": "braco", "cat": "Fechamento de antebraço", "t": "Tigre, guerreira e lobo", "alt": "Tigre, guerreira e lobo em realismo no antebraço"}, {"n": "relogio", "cat": "Cobertura", "t": "Relógio e rosa sobre uma tattoo antiga", "alt": "Relógio e rosa em preto e cinza cobrindo uma tatuagem antiga"}, {"n": "cocar", "cat": "Costas", "t": "Índia de cocar", "alt": "Índia de cocar em realismo nas costas"}, {"n": "expo", "cat": "Expo Tattoo Floripa 2023", "t": "Índia e caveiras no quadril", "alt": "Índia e caveiras no quadril, trabalho da Expo Tattoo Floripa"}, {"n": "tigre", "cat": "Duas sessões", "t": "Tigre e guerreira no braço", "alt": "Tigre e guerreira em realismo preto e cinza no braço"}, {"n": "avo", "cat": "Retrato", "t": "O rosto da avó, com a assinatura dela", "alt": "Retrato realista de uma senhora de óculos no braço, com a assinatura dela"}, {"n": "felino", "cat": "Fechamento de perna", "t": "Felino e caveira", "alt": "Felino e caveira em realismo na coxa"}, {"n": "costas", "cat": "Costas em duas sessões", "t": "Leão de Judá, Jesus e anjos", "alt": "Leão de Judá, Jesus e asas de anjo nas costas"}], CICLO = 5000, T = [0, 420, 840, 1260], F = 380;
-  var pre = matchMedia('(max-width:700px)').matches ? 'img/hr/m/' : 'img/hr/';
-  var vis = true, at = 0;
-  new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(hero);
-  function carrega(o) {
-    if (o.pr) return o.pr;
-    o.src = [pre + o.n + '-0.webp', pre + o.n + '-1.webp', pre + o.n + '-2.webp', pre + o.n + '.webp'];
-    o.pr = Promise.all(o.src.map(function (s) { var i = new Image(); i.src = s; return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { return o; });
-    return o.pr;
-  }
-  function marca(k) { passos.forEach(function (s, i) { s.classList.toggle('ag', i === k); s.classList.toggle('ja', i < k || k > 2); }); }
-  function mostra(o, so) {
-    var g = d.createElement('div'); g.className = 'hr-pg';
-    o.src.forEach(function (s, i) { var im = d.createElement('img'); im.src = s; im.alt = ''; im.width = 1200; im.height = 1500; g.appendChild(im); });
-    arte.insertBefore(g, passosEl); arte.setAttribute('aria-label', o.alt);
-    var velhos = [].slice.call(arte.querySelectorAll('.hr-pg')).slice(0, -1);
-    if (so) { g.lastChild.style.opacity = 1; velhos.forEach(function (v) { v.remove(); }); return; }
-    na.classList.add('troca');
-    setTimeout(function () { nCat.textContent = o.cat; nT.textContent = o.t; na.classList.remove('troca'); }, 300);
-    [].forEach.call(g.children, function (im, i) {
-      im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: F, delay: T[i], fill: 'forwards', easing: 'cubic-bezier(.3,0,.25,1)' });
-      setTimeout(function () { marca(i); }, T[i]);
-    });
-    setTimeout(function () { velhos.forEach(function (v) { v.remove(); }); }, T[3] + F + 60);
-  }
-  function proxima() {
-    if (!vis || d.hidden) return;
-    at = (at + 1) % P.length; carrega(P[at]).then(function (o) { mostra(o); });
-  }
-  carrega(P[0]).then(function (o) {
-    if (reduz) { mostra(o, true); return; }
-    mostra(o); setInterval(proxima, CICLO);
+  /* ---------- hero: galeria de quadros (molde Veríssimo) ----------
+     Os quadros pousam e, em onda, a tinta cobre a peça e revela a seguinte.
+     No centro, as coberturas reais: antes → depois. */
+  var hero = d.getElementById('inicio');
+  var SEQ = [["ad/r006a-a", "ad/r006a-d", "ad/437a-a", "ad/437a-d", "ad/185a-a", "ad/185a-d", "ad/415a-a", "ad/415a-d"], ["p/r012", "p/467", "p/585", "p/400", "p/193", "p/r010", "p/r004"], ["p/344", "p/211", "p/059", "p/r002", "p/365", "p/067"], ["p/295", "p/213", "p/238", "p/027", "p/186", "p/565"], ["p/642", "p/229", "p/291", "p/423", "p/389", "p/282"], ["p/r011", "p/068", "p/217", "p/377", "p/353", "p/579"], ["p/225", "p/259", "p/445", "p/r008", "p/547", "p/535"]], PAR = ["Olho na pirâmide", "Pai e filha", "A fada", "Cicatriz"], et = d.getElementById('qEt');
+  var src = function (f) { return 'img/' + f + '.webp'; };
+  var qs = [].slice.call(hero.querySelectorAll('.q')).map(function (q, i) {
+    var ob = q.querySelector('.q-ob'), im = new Image(); im.src = src(SEQ[i][0]); im.alt = ''; ob.appendChild(im); return { ob: ob, k: 0 };
   });
-  P.forEach(function (o, i) { if (i) setTimeout(function () { carrega(o); }, 1800 + i * 200); });
+  ['c', 'k', 'aro', 'brilho'].forEach(function (n) { var i = new Image(); i.src = 'img/tinta-' + n + '.png'; });
+  setTimeout(function () { SEQ.forEach(function (l) { l.forEach(function (f) { var i = new Image(); i.src = src(f); }); }); }, 1200);
+  function rotulo(k) {
+    var p = PAR[Math.floor(k / 2)], fase = k % 2 ? 'Depois' : 'Antes';
+    et.classList.add('troca');
+    setTimeout(function () { et.innerHTML = '<b>' + fase + '</b><span>' + p + '</span>'; et.classList.remove('troca'); }, 300);
+  }
+  function troca(i) {
+    var q = qs[i]; q.k = (q.k + 1) % SEQ[i].length; var f = src(SEQ[i][q.k]);
+    var mx = (30 + Math.random() * 40) + '%', my = (30 + Math.random() * 35) + '%';
+    var pre = new Image(); pre.src = f;
+    (pre.decode ? pre.decode().catch(function () {}) : Promise.resolve()).then(function () {
+      var mk = function (tag, cls) { var e = d.createElement(tag); e.className = cls; if (tag === 'img') { e.src = f; e.alt = ''; } e.style.setProperty('--mx', mx); e.style.setProperty('--my', my); q.ob.appendChild(e); return e; };
+      mk('img', 'cv cz'); mk('i', 'aro'); mk('i', 'bri'); var kr = mk('img', 'cv kr');
+      if (i === 0) rotulo(q.k);
+      kr.addEventListener('animationend', function () { [].slice.call(q.ob.children).forEach(function (x) { if (x !== kr) x.remove(); }); kr.className = ''; kr.removeAttribute('style'); }, { once: true });
+    });
+  }
+  var t = null, vis = true;
+  var onda = function () { if (!vis || d.hidden) return; [0, 1, 2, 3, 4, 5, 6].forEach(function (i, n) { setTimeout(function () { troca(i); }, n * 260); }); };
+  if (!reduz) { setTimeout(function () { onda(); t = setInterval(onda, 5600); }, 2000); }
+  new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(hero);
   requestAnimationFrame(function () { setTimeout(function () { hero.classList.add('pronto'); }, 30); });
 
   /* ---------- antes e depois ---------- */
