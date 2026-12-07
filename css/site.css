@@ -389,4 +389,23 @@ h2{font-size:clamp(44px,6vw,90px)}
 @media (max-width:980px) and (orientation:landscape) and (max-height:520px){
   .cena{height:calc(100svh - 150px)}.q0{--h:calc(100svh - 170px)}.q1,.q2{--h:34svh}.q5,.q6{display:none}
 }
+/* celular: leve (sem filtro, tinta de uma camada no centro, sombras curtas) */
+.q-ob .cf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.q-ob .kr.so{animation-delay:0s;animation-duration:1.6s}
+@media (max-width:980px),(hover:none) and (pointer:coarse){
+  .m-preto .q-mold{box-shadow:inset 0 0 0 1px #3a3a3d,inset 0 0 0 4px #0a0a0b,inset 0 0 0 5px #2b2b2e,0 10px 22px -6px rgba(0,0,0,.8)}
+  .m-ouro .q-mold{box-shadow:inset 0 0 0 1px #f6dd96,inset 0 0 0 5px #6b4f1f,inset 0 0 0 6px #d8b664,0 10px 22px -6px rgba(0,0,0,.8)}
+  .m-metal .q-mold{box-shadow:inset 0 0 0 1px #77777d,0 10px 22px -6px rgba(0,0,0,.8)}
+  .q-pp{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+  .q0 .q-ob::before{display:none}
+  .gl-nome{text-shadow:0 4px 16px rgba(0,0,0,.6)}
+  .gl::before{display:none}
+}
 @media (prefers-reduced-motion:reduce){.gl *{animation:none!important}}
+
+/* ---------- celular leve ---------- */
+@media (max-width:980px),(hover:none) and (pointer:coarse){
+  body::before{inset:0;animation:none;will-change:auto}
+  body::after{inset:0;animation:none;will-change:auto;opacity:.05}
+  .sec:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 900px}
+}

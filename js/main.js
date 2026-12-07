@@ -7,30 +7,42 @@
      No centro, as coberturas reais: antes → depois. */
   var hero = d.getElementById('inicio');
   var SEQ = [["ad/r006a-a", "ad/r006a-d", "ad/437a-a", "ad/437a-d", "ad/185a-a", "ad/185a-d", "ad/415a-a", "ad/415a-d"], ["p/r012", "p/467", "p/585", "p/400", "p/193", "p/r010", "p/r004"], ["p/344", "p/211", "p/059", "p/r002", "p/365", "p/067"], ["p/295", "p/213", "p/238", "p/027", "p/186", "p/565"], ["p/642", "p/229", "p/291", "p/423", "p/389", "p/282"], ["p/r011", "p/068", "p/217", "p/377", "p/353", "p/579"], ["p/225", "p/259", "p/445", "p/r008", "p/547", "p/535"]], PAR = ["Olho na pirâmide", "Pai e filha", "A fada", "Cicatriz"], et = d.getElementById('qEt');
-  var src = function (f) { return 'img/' + f + '.webp'; };
+  var src = function (f) { return 'img/' + (matchMedia('(max-width:980px)').matches && f.indexOf('p/') === 0 ? 'p4/' + f.slice(2) : f) + '.webp'; };
   var qs = [].slice.call(hero.querySelectorAll('.q')).map(function (q, i) {
     var ob = q.querySelector('.q-ob'), im = new Image(); im.src = src(SEQ[i][0]); im.alt = ''; ob.appendChild(im); return { ob: ob, k: 0 };
   });
   ['c', 'k', 'aro', 'brilho'].forEach(function (n) { var i = new Image(); i.src = 'img/tinta-' + n + '.png'; });
-  setTimeout(function () { SEQ.forEach(function (l) { l.forEach(function (f) { var i = new Image(); i.src = src(f); }); }); }, 1200);
+  setTimeout(function () { if (matchMedia('(max-width:980px),(hover:none) and (pointer:coarse)').matches) { qs.forEach(function (q, i) { if (q.ob.offsetParent) { var n = new Image(); n.src = src(SEQ[i][1 % SEQ[i].length]); } }); return; } SEQ.forEach(function (l) { l.forEach(function (f) { var i = new Image(); i.src = src(f); }); }); }, 1200);
   function rotulo(k) {
     var p = PAR[Math.floor(k / 2)], fase = k % 2 ? 'Depois' : 'Antes';
     et.classList.add('troca');
     setTimeout(function () { et.innerHTML = '<b>' + fase + '</b><span>' + p + '</span>'; et.classList.remove('troca'); }, 300);
   }
+  // celular: só os quadros visíveis trocam; laterais em fade, centro com uma camada de tinta; sem pré-carga em massa
+  var leve = matchMedia('(max-width:980px),(hover:none) and (pointer:coarse)').matches;
+  function proxSrc(i) { return src(SEQ[i][(qs[i].k + 1) % SEQ[i].length]); }
   function troca(i) {
-    var q = qs[i]; q.k = (q.k + 1) % SEQ[i].length; var f = src(SEQ[i][q.k]);
+    var q = qs[i]; if (leve && !q.ob.offsetParent) return;
+    q.k = (q.k + 1) % SEQ[i].length; var f = src(SEQ[i][q.k]);
     var mx = (30 + Math.random() * 40) + '%', my = (30 + Math.random() * 35) + '%';
     var pre = new Image(); pre.src = f;
     (pre.decode ? pre.decode().catch(function () {}) : Promise.resolve()).then(function () {
-      var mk = function (tag, cls) { var e = d.createElement(tag); e.className = cls; if (tag === 'img') { e.src = f; e.alt = ''; } e.style.setProperty('--mx', mx); e.style.setProperty('--my', my); q.ob.appendChild(e); return e; };
-      mk('img', 'cv cz'); mk('i', 'aro'); mk('i', 'bri'); var kr = mk('img', 'cv kr');
+      var mk = function (tag, cls) { var e = d.createElement(tag); e.className = cls; if (tag === 'img') { e.src = f; e.alt = ''; e.decoding = 'async'; } e.style.setProperty('--mx', mx); e.style.setProperty('--my', my); q.ob.appendChild(e); return e; };
       if (i === 0) rotulo(q.k);
-      kr.addEventListener('animationend', function () { [].slice.call(q.ob.children).forEach(function (x) { if (x !== kr) x.remove(); }); kr.className = ''; kr.removeAttribute('style'); }, { once: true });
+      var fim = function (novo) { [].slice.call(q.ob.children).forEach(function (x) { if (x !== novo) x.remove(); }); novo.className = ''; novo.removeAttribute('style'); };
+      if (leve && i !== 0) {
+        var cf = mk('img', 'cf');
+        cf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.3,0,.25,1)', fill: 'forwards' }).onfinish = function () { fim(cf); };
+      } else {
+        if (!leve) { mk('img', 'cv cz'); mk('i', 'aro'); mk('i', 'bri'); }
+        var kr = mk('img', 'cv kr' + (leve ? ' so' : ''));
+        kr.addEventListener('animationend', function () { fim(kr); }, { once: true });
+      }
+      if (leve) { var n = new Image(); n.src = proxSrc(i); }
     });
   }
   var t = null, vis = true;
-  var onda = function () { if (!vis || d.hidden) return; [0, 1, 2, 3, 4, 5, 6].forEach(function (i, n) { setTimeout(function () { troca(i); }, n * 260); }); };
+  var onda = function () { if (!vis || d.hidden) return; [0, 1, 2, 3, 4, 5, 6].forEach(function (i, n) { setTimeout(function () { troca(i); }, n * (leve ? 180 : 260)); }); };
   if (!reduz) { setTimeout(function () { onda(); t = setInterval(onda, 5600); }, 2000); }
   new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(hero);
   requestAnimationFrame(function () { setTimeout(function () { hero.classList.add('pronto'); }, 30); });
@@ -51,6 +63,11 @@
     });
   });
 
+
+  /* ---------- mapa só quando chega perto ---------- */
+  [].forEach.call(d.querySelectorAll('iframe[data-src]'), function (f) {
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { f.src = f.dataset.src; o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(f);
+  });
   /* ---------- topo e gaveta ---------- */
   var topo = d.getElementById('topo'), gav = d.getElementById('gaveta'), burger = d.getElementById('burger');
   function rolar() { topo.classList.toggle('solido', scrollY > 30); }
@@ -71,7 +88,7 @@
   OBRAS.forEach(function (p, i) {
     var f = d.createElement('figure'); f.className = 'item'; f.tabIndex = 0; f.dataset.i = i;
     f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Ampliar: ' + p.t);
-    f.innerHTML = '<div class="fr"><img src="img/p/' + p.c + '.webp" alt="' + p.t + ', tatuagem de Michel Krause" width="720" height="900"></div>';
+    f.innerHTML = '<div class="fr"><img src="img/p/' + p.c + '.webp" srcset="img/p4/' + p.c + '.webp 400w, img/p/' + p.c + '.webp 720w" sizes="(max-width:640px) 50vw, (max-width:1100px) 33vw, 25vw" decoding="async" alt="' + p.t + ', tatuagem de Michel Krause" width="720" height="900"></div>';
     grade.appendChild(f);
   });
   var itens = [].slice.call(grade.children);
